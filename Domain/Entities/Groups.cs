@@ -3,7 +3,7 @@ using Domain.Enums;
 
 namespace Domain.Entities;
 
-public class Group : BaseEntity
+public class Groups : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
 
@@ -23,5 +23,5 @@ public class Group : BaseEntity
     public GroupStatus Status { get; set; } = GroupStatus.Waiting;
     public int MaxStudents { get; set; } = 15;
 
-    public List<StudentGroup> StudentGroups { get; set; } = new();
+    public List<StudentGroup> StudentGroupss { get; set; } = new();
 }

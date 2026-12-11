@@ -13,7 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Student> Students => Set<Student>();
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<Mentor> Mentors => Set<Mentor>();
-    public DbSet<Group> Groups => Set<Group>();
+    public DbSet<Groups> Groups => Set<Groups>();
     public DbSet<StudentGroup> StudentGroups => Set<StudentGroup>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Attendance> Attendances => Set<Attendance>();

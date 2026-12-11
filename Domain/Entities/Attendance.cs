@@ -9,7 +9,7 @@ public class Attendance : BaseEntity
     public Student Student { get; set; } = null!;
 
     public int GroupId { get; set; }
-    public Group Group { get; set; } = null!;
+    public Groups Group { get; set; } = null!;
 
     public DateOnly LessonDate { get; set; }
     public AttendanceStatus Status { get; set; }

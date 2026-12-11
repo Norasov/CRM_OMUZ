@@ -8,7 +8,7 @@ public class StudentGroup : BaseEntity
     public Student Student { get; set; } = null!;
 
     public int GroupId { get; set; }
-    public Group Group { get; set; } = null!;
+    public Groups Group { get; set; } = null!;
 
     public DateTime JoinedAt { get; set; }
     public bool IsActive { get; set; } = true;
