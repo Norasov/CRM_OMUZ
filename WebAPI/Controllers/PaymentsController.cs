@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace WebAPI.Controllers;
 
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = Roles.AdminOrManager)]
 public class PaymentsController(IPaymentService payments) : BaseController
 {
     private readonly IPaymentService _payments = payments;
@@ -22,7 +22,6 @@ public class PaymentsController(IPaymentService payments) : BaseController
         Result(await _payments.GetByIdAsync(id));
 
     [HttpPost]
-    [Authorize(Roles = Roles.AdminOrManager)]
     public async Task<IActionResult> Create(CreatePaymentDto dto) =>
         Result(await _payments.CreateAsync(dto));
 
@@ -36,11 +35,10 @@ public class PaymentsController(IPaymentService payments) : BaseController
         Result(await _payments.GetByStudentAsync(studentId, filter));
 
     [HttpGet("debtors")]
-    public async Task<IActionResult> GetDebtors([FromQuery] string month) =>
+    public async Task<IActionResult> GetDebtors([FromQuery] string? month) =>
         Result(await _payments.GetDebtorsAsync(month));
 
     [HttpGet("income")]
-    [Authorize(Roles = Roles.AdminOrManager)]
     public async Task<IActionResult> GetIncome([FromQuery] int year) =>
         Result(await _payments.GetIncomeAsync(year));
 }

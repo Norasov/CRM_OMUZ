@@ -1,5 +1,6 @@
 using Application.DTOs.Payment;
 using Application.Interfaces;
+using Domain.Enums;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,9 +19,15 @@ public class PaymentRepository(AppDbContext context) : IPaymentRepository
         if (filter.GroupId.HasValue)
             query = query.Where(x => x.GroupId == filter.GroupId.Value);
         if (filter.From.HasValue)
-            query = query.Where(x => x.PaidAt >= filter.From.Value);
+        {
+            var from = DateTime.SpecifyKind(filter.From.Value.Date, DateTimeKind.Utc);
+            query = query.Where(x => x.PaidAt >= from);
+        }
         if (filter.To.HasValue)
-            query = query.Where(x => x.PaidAt <= filter.To.Value);
+        {
+            var to = DateTime.SpecifyKind(filter.To.Value.Date.AddDays(1), DateTimeKind.Utc);
+            query = query.Where(x => x.PaidAt < to);
+        }
 
         var total = await query.CountAsync();
         var items = await query
@@ -100,7 +107,7 @@ public class PaymentRepository(AppDbContext context) : IPaymentRepository
             .Include(x => x.Student)
             .Include(x => x.Group)
             .ThenInclude(x => x.Course)
-            .Where(x => x.IsActive)
+            .Where(x => x.IsActive && x.Student.IsActive && x.Group.Status == GroupStatus.Active)
             .ToListAsync();
 
         var studentIds = memberships.Select(x => x.StudentId).Distinct().ToList();

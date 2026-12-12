@@ -24,7 +24,6 @@ builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddAuthModule();
 builder.Services.AddStudentModule();
 builder.Services.AddCourseModule();
-builder.Services.AddPaymentModule();
 builder.Services.AddGroupModule();
 builder.Services.AddMentorModule();
 

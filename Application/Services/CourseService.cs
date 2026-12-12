@@ -109,7 +109,7 @@ public class CourseService(ICourseRepository repository, IMemoryCache cache) : I
         if (course is null)
             return GenericResponse<bool>.Fail("Курс ёфт нашуд", 404);
         if (await _repository.HasGroupsAsync(id))
-            return GenericResponse<bool>.Fail("Курс гурӯҳ дорад, аввал онро ғайрифаъол кунед", 400);
+            return GenericResponse<bool>.Fail("Курс гурӯҳ дорад, аввал онро ғайрифаъол кунед", 409);
 
         await _repository.DeleteAsync(course);
         _cache.Remove(CacheKeys.CoursesAll);

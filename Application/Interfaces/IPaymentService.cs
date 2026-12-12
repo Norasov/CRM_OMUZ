@@ -10,6 +10,6 @@ public interface IPaymentService
     Task<GenericResponse<GetPaymentDto>> CreateAsync(CreatePaymentDto dto);
     Task<GenericResponse<bool>> DeleteAsync(int id);
     Task<PagedResponse<GetPaymentDto>> GetByStudentAsync(int studentId, PagedFilter filter);
-    Task<GenericResponse<List<DebtorDto>>> GetDebtorsAsync(string month);
+    Task<GenericResponse<List<DebtorDto>>> GetDebtorsAsync(string? month);
     Task<GenericResponse<List<MonthlyIncomeDto>>> GetIncomeAsync(int year);
 }

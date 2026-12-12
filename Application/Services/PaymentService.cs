@@ -75,11 +75,11 @@ public class PaymentService(IPaymentRepository repository) : IPaymentService
         return PagedResponse<GetPaymentDto>.Create(items, filter.PageNumber, filter.PageSize, total);
     }
 
-    public async Task<GenericResponse<List<DebtorDto>>> GetDebtorsAsync(string month)
+    public async Task<GenericResponse<List<DebtorDto>>> GetDebtorsAsync(string? month)
     {
         if (!IsValidMonth(month))
             return GenericResponse<List<DebtorDto>>.Fail("Формати моҳ бояд yyyy-MM бошад", 400);
-        var debtors = await _repository.GetDebtorsAsync(month);
+        var debtors = await _repository.GetDebtorsAsync(month!);
         return GenericResponse<List<DebtorDto>>.Ok(debtors);
     }
 
@@ -91,7 +91,7 @@ public class PaymentService(IPaymentRepository repository) : IPaymentService
         return GenericResponse<List<MonthlyIncomeDto>>.Ok(income);
     }
 
-    private static bool IsValidMonth(string month) =>
+    private static bool IsValidMonth(string? month) =>
         DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture,
             DateTimeStyles.None, out _);
 }
