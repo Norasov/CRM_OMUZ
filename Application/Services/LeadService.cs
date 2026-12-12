@@ -3,6 +3,7 @@ using Application.DTOs.Lead;
 using Application.DTOs.Student;
 using Application.Interfaces;
 using Domain.Entities;
+using Domain.Enums;
 
 namespace Application.Services;
 
@@ -75,6 +76,13 @@ public class LeadService(ILeadRepository leadRepository) : ILeadService
         if (!res)
             return GenericResponse<GetLeadDto>.Fail("Статус тағйир дода нашуд", 500);
 
+        if (lead.StudentId.HasValue)
+            return GenericResponse<GetLeadDto>.Fail("Лид аллакай донишҷӯ шудааст, статусро иваз кардан мумкин нест", 409);
+
+        if (dto.Status == LeadStatus.Enrolled)
+            return GenericResponse<GetLeadDto>.Fail("Барои Enrolled «табдил ба донишҷӯ»-ро истифода баред", 400);
+
+
         return GenericResponse<GetLeadDto>.Ok(ToDto(lead), "Статуси лид тағйир дода шуд");
     }
 
@@ -115,6 +123,10 @@ public class LeadService(ILeadRepository leadRepository) : ILeadService
 
         if (lead.StudentId.HasValue)
             return GenericResponse<GetStudentDto>.Fail("Ин лид аллакай донишҷӯ шудааст", 409);
+
+        if (await _repository.StudentPhoneExistsAsync(lead.Phone))
+            return GenericResponse<GetStudentDto>.Fail("Донишҷӯ бо ҳамин телефон аллакай ҳаст", 409);
+
 
         var student = new Student()
         {

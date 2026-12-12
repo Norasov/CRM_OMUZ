@@ -62,6 +62,10 @@ public class StudentRepository(AppDbContext appDbContext) : IStudentRepository
             var search = filter.Search.Trim().ToLower();
             students = students.Where(x => x.FullName.ToLower().Contains(search) || x.Phone.Contains(search));
         }
+        if (filter.IsActive.HasValue)
+        {
+            students = students.Where(x => x.IsActive == filter.IsActive.Value);
+        }
 
         var totalRecords = await students.CountAsync();
 
@@ -73,4 +77,21 @@ public class StudentRepository(AppDbContext appDbContext) : IStudentRepository
 
         return (pageStudents, totalRecords);
     }
+    public async Task<bool> PhoneExistsAsync(string phone, int? exceptId = null)
+    {
+        var students = _context.Students.Where(x => x.Phone == phone);
+
+        if (exceptId.HasValue)
+        {
+            students = students.Where(x => x.Id != exceptId.Value);
+        }
+
+        return await students.AnyAsync();
+    }
+
+    public async Task<bool> HasActiveGroupsAsync(int studentId)
+    {
+        return await _context.StudentGroups.AnyAsync(x => x.StudentId == studentId && x.IsActive);
+    }
+
 }

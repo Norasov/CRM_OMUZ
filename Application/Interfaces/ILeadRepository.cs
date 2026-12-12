@@ -13,4 +13,6 @@ public interface ILeadRepository
     Task<bool> ConvertToStudentAsync(Lead lead, Student student);
     Task<bool> PhoneExistsAsync(string phone, int? exceptId = null);
     Task<bool> CourseExistsAsync(int courseId);
+    Task<bool> StudentPhoneExistsAsync(string phone);
+
 }

@@ -11,6 +11,10 @@ public class StudentService(IStudentRepository studentRepository) : IStudentServ
 
     public async Task<GenericResponse<GetStudentDto>> AddStudentAsync(CreateStudentDto dto)
     {
+        var phone = dto.Phone.Trim();
+
+        if (await _repository.PhoneExistsAsync(phone))
+            return GenericResponse<GetStudentDto>.Fail("Донишҷӯ бо ҳамин телефон аллакай ҳаст", 409);
         var student = new Student()
         {
             FullName = dto.FullName.Trim(),
@@ -27,10 +31,17 @@ public class StudentService(IStudentRepository studentRepository) : IStudentServ
 
     public async Task<GenericResponse<GetStudentDto>> UpdateStudentAsync(int id, UpdateStudentDto dto)
     {
+        var phone = dto.Phone.Trim();
+
+        if (await _repository.PhoneExistsAsync(phone, id))
+            return GenericResponse<GetStudentDto>.Fail("Донишҷӯ бо ҳамин телефон аллакай ҳаст", 409);
+
         var student = await _repository.GetStudentAsync(id);
         if (student is null)
             return GenericResponse<GetStudentDto>.Fail("Донишҷӯ ёфт нашуд", 404);
 
+        student.FullName = dto.FullName.Trim();
+        student.Phone = phone;
         student.FullName = dto.FullName.Trim();
         student.Phone = dto.Phone.Trim();
         student.BirthDate = dto.BirthDate;
@@ -47,7 +58,12 @@ public class StudentService(IStudentRepository studentRepository) : IStudentServ
         var student = await _repository.GetStudentAsync(id);
         if (student is null)
             return GenericResponse<bool>.Fail("Донишҷӯ ёфт нашуд", 404);
+        if (!student.IsActive)
+            return GenericResponse<bool>.Fail("Донишҷӯ аллакай ғайрифаъол аст", 400);
 
+        if (await _repository.HasActiveGroupsAsync(id))
+            return GenericResponse<bool>.Fail("Донишҷӯ дар гурӯҳ таҳсил мекунад, аввал ӯро аз гурӯҳ хориҷ кунед", 409);
+            
         var res = await _repository.DeleteStudentAsync(id);
         return res
         ? GenericResponse<bool>.Ok(true, "Донишҷӯ ғайрифаъол шуд")

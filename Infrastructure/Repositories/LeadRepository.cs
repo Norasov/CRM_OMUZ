@@ -89,4 +89,9 @@ public class LeadRepository(AppDbContext appDbContext) : ILeadRepository
     {
         return await _context.Courses.AnyAsync(x => x.Id == courseId);
     }
+    public async Task<bool> StudentPhoneExistsAsync(string phone)
+    {
+        return await _context.Students.AnyAsync(x => x.Phone == phone);
+    }
+
 }
