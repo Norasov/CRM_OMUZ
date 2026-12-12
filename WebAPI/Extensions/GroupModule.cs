@@ -10,6 +10,10 @@ public static class GroupModule
     {
         services.AddScoped<IStudentGroupRepository, StudentGroupRepository>();
         services.AddScoped<IStudentGroupService, StudentGroupService>();
+
+        services.AddScoped<IGroupRepository, GroupRepository>();
+        services.AddScoped<IGroupService, GroupService>();
+
         return services;
     }
 }

@@ -4,9 +4,12 @@ namespace Application.Interfaces;
 
 public interface IGroupRepository
 {
-    Task<bool> AddGroup(Group group);
-    Task<bool> DeletedGroup(int id);
-    Task<bool> UpdateGroup(int id, Group group);
-    Task<Group> GetGroup(int id);
-    Task<List<Group>> GetGroups();
+    Task<List<Group>> GetAllAsync();
+    Task<Group?> GetByIdAsync(int id);
+    Task AddAsync(Group group);
+    Task<bool> UpdateAsync(Group group);
+    Task<bool> DeleteAsync(Group group);
+    Task<bool> HasStudentsAsync(int groupId);
+    Task<bool> HasPaymentsAsync(int groupId);
+    Task<bool> HasAttendanceAsync(int groupId);
 }
