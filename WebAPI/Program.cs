@@ -1,10 +1,7 @@
 using System.Text.Json.Serialization;
 using Application.Common;
-using Application.Interfaces;
-using Application.Services;
 using FluentValidation;
 using Infrastructure;
-using Infrastructure.Repositories;
 using WebAPI.Extensions;
 using WebAPI.Filters;
 using WebAPI.Middleware;
@@ -29,7 +26,6 @@ builder.Services.AddStudentModule();
 builder.Services.AddCourseModule();
 builder.Services.AddGroupModule();
 builder.Services.AddMentorModule();
-
 
 var app = builder.Build();
 
