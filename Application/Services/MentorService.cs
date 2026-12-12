@@ -131,6 +131,7 @@ public class MentorService(IMentorRepository repository) : IMentorService
         Phone = mentor.Phone,
         Specialization = mentor.Specialization,
         Salary = mentor.Salary,
+        UserId = mentor.UserId,
         GroupsCount = mentor.Groups.Count,
         CreatedAt = mentor.CreatedAt
     };
