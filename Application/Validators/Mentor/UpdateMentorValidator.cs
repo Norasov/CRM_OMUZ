@@ -18,5 +18,7 @@ public class UpdateMentorValidator : AbstractValidator<UpdateMentorDto>
             .MaximumLength(100).WithMessage("Ихтисос то 100 ҳарф");
         RuleFor(x => x.Salary)
             .GreaterThan(0).WithMessage("Маош бояд аз 0 зиёд бошад");
+        RuleFor(x => x.UserId)
+            .GreaterThan(0).When(x => x.UserId.HasValue).WithMessage("UserId нодуруст аст");
     }
 }

@@ -58,12 +58,17 @@ public class MentorService(IMentorRepository repository) : IMentorService
 
     public async Task<GenericResponse<GetMentorDto>> CreateAsync(CreateMentorDto dto)
     {
+        var userError = await CheckUserAsync(dto.UserId, null);
+        if (userError is not null)
+            return GenericResponse<GetMentorDto>.Fail(userError, userError == UserTaken ? 409 : 400);
+
         var mentor = new Mentor
         {
             FullName = dto.FullName.Trim(),
             Phone = dto.Phone.Trim(),
             Specialization = dto.Specialization.Trim(),
-            Salary = dto.Salary
+            Salary = dto.Salary,
+            UserId = dto.UserId
         };
 
         await _repository.AddAsync(mentor);
@@ -72,14 +77,19 @@ public class MentorService(IMentorRepository repository) : IMentorService
 
     public async Task<GenericResponse<GetMentorDto>> UpdateAsync(int id, UpdateMentorDto dto)
     {
-        var mentor = await _repository.GetByIdAsync(id);
+        var mentor = await _repository.FindEntityByIdAsync(id);
         if (mentor is null)
             return GenericResponse<GetMentorDto>.Fail("Устод ёфт нашуд", 404);
+
+        var userError = await CheckUserAsync(dto.UserId, id);
+        if (userError is not null)
+            return GenericResponse<GetMentorDto>.Fail(userError, userError == UserTaken ? 409 : 400);
 
         mentor.FullName = dto.FullName.Trim();
         mentor.Phone = dto.Phone.Trim();
         mentor.Specialization = dto.Specialization.Trim();
         mentor.Salary = dto.Salary;
+        mentor.UserId = dto.UserId;
 
         await _repository.UpdateAsync(mentor);
         return GenericResponse<GetMentorDto>.Ok(ToDto(mentor), "Маълумоти устод тағйир ёфт");
@@ -87,7 +97,7 @@ public class MentorService(IMentorRepository repository) : IMentorService
 
     public async Task<GenericResponse<bool>> DeleteAsync(int id)
     {
-        var mentor = await _repository.GetByIdAsync(id);
+        var mentor = await _repository.FindEntityByIdAsync(id);
         if (mentor is null)
             return GenericResponse<bool>.Fail("Устод ёфт нашуд", 404);
 
@@ -99,6 +109,19 @@ public class MentorService(IMentorRepository repository) : IMentorService
 
         await _repository.DeleteAsync(mentor);
         return GenericResponse<bool>.Ok(true, "Устод нест карда шуд");
+    }
+
+    private const string UserTaken = "Ин корбар аллакай ба устоди дигар пайваст аст";
+
+    private async Task<string?> CheckUserAsync(int? userId, int? mentorId)
+    {
+        if (!userId.HasValue)
+            return null;
+        if (!await _repository.IsMentorUserAsync(userId.Value))
+            return "Корбар ёфт нашуд ё нақши Mentor надорад";
+        if (await _repository.UserIdTakenAsync(userId.Value, mentorId))
+            return UserTaken;
+        return null;
     }
 
     private static GetMentorDto ToDto(Mentor mentor) => new()

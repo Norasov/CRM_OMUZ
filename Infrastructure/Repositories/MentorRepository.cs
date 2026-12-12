@@ -1,5 +1,6 @@
 using Application.DTOs.Mentor;
 using Application.Interfaces;
+using Domain.Constants;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Data;
@@ -58,7 +59,6 @@ public class MentorRepository(AppDbContext context) : IMentorRepository
 
     public async Task UpdateAsync(Mentor mentor)
     {
-        _context.Entry(mentor).State = EntityState.Modified;
         await _context.SaveChangesAsync();
     }
 
@@ -70,4 +70,20 @@ public class MentorRepository(AppDbContext context) : IMentorRepository
 
     public Task<bool> HasActiveGroupsAsync(int mentorId) =>
         _context.Groups.AnyAsync(g => g.MentorId == mentorId && g.Status == GroupStatus.Active);
+
+    public Task<Mentor?> FindEntityByIdAsync(int id) =>
+        _context.Mentors
+            .Include(m => m.Groups)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+    public Task<Mentor?> GetByUserIdAsync(int userId) =>
+        _context.Mentors.AsNoTracking().FirstOrDefaultAsync(m => m.UserId == userId);
+
+    public Task<bool> IsMentorUserAsync(int userId) =>
+        _context.UserRoles.AnyAsync(ur => ur.UserId == userId
+            && _context.Roles.Any(r => r.Id == ur.RoleId && r.Name == Roles.Mentor));
+
+    public Task<bool> UserIdTakenAsync(int userId, int? excludeMentorId = null) =>
+        _context.Mentors.AnyAsync(m => m.UserId == userId
+            && (!excludeMentorId.HasValue || m.Id != excludeMentorId.Value));
 }

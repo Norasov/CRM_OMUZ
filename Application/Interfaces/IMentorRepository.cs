@@ -12,4 +12,8 @@ public interface IMentorRepository
     Task UpdateAsync(Mentor mentor);
     Task DeleteAsync(Mentor mentor);
     Task<bool> HasActiveGroupsAsync(int mentorId);
+    Task<Mentor?> FindEntityByIdAsync(int id);
+    Task<Mentor?> GetByUserIdAsync(int userId);
+    Task<bool> IsMentorUserAsync(int userId);
+    Task<bool> UserIdTakenAsync(int userId, int? excludeMentorId = null);
 }

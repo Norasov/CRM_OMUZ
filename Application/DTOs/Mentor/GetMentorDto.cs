@@ -7,6 +7,7 @@ public class GetMentorDto
     public string Phone { get; set; } = string.Empty;
     public string Specialization { get; set; } = string.Empty;
     public decimal Salary { get; set; }
+    public int? UserId { get; set; }
     public int GroupsCount { get; set; }
     public DateTime CreatedAt { get; set; }
 }
