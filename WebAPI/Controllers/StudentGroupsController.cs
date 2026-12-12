@@ -3,11 +3,9 @@ using Application.Interfaces;
 using Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Diagnostics;
 
 namespace WebAPI.Controllers;
 
-[ApiController]
 [Route("api/[controller]")]
 [Authorize]
 public class StudentGroupsController(IStudentGroupService studentGroupService) : BaseController
