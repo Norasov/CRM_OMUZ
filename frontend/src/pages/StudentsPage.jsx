@@ -119,6 +119,17 @@ export default function StudentsPage() {
     }
   };
 
+  const activate = async (s) => {
+    if (!(await confirm(`${t("students.activateConfirm")} — ${s.fullName}`, { danger: false }))) return;
+    try {
+      const res = await studentsApi.activate(s.id);
+      toast.success(res.message);
+      reload();
+    } catch (err) {
+      toast.error(errorText(err, t));
+    }
+  };
+
   const columns = [
     { key: "fullName", title: t("common.fullName"), render: (s) => <span className="strong">{s.fullName}</span> },
     { key: "phone", title: t("common.phone"), className: "nowrap" },
@@ -136,9 +147,13 @@ export default function StudentsPage() {
           <button className="icon-btn" onClick={() => setEditing(s)} title={t("common.edit")}>
             <Icon name="edit" />
           </button>
-          {s.isActive && (
+          {s.isActive ? (
             <button className="icon-btn danger" onClick={() => remove(s)} title={t("common.delete")}>
               <Icon name="trash" />
+            </button>
+          ) : (
+            <button className="icon-btn" onClick={() => activate(s)} title={t("students.activate")}>
+              <Icon name="check" />
             </button>
           )}
         </div>

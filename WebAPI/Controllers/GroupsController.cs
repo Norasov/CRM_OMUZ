@@ -4,6 +4,7 @@ using Domain.Constants;
 using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebAPI.Extensions;
 
 namespace WebAPI.Controllers;
 
@@ -13,25 +14,27 @@ public class GroupsController(IGroupService groupService) : BaseController
 {
     private readonly IGroupService _groupService = groupService;
 
+    private int? MentorUserId => User.IsInRole(Roles.Mentor) ? User.GetUserId() : null;
+
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] GroupStatus? status = null) =>
-        Result(await _groupService.GetAllAsync(status));
+        Result(await _groupService.GetAllAsync(status, MentorUserId));
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id) =>
-        Result(await _groupService.GetByIdAsync(id));
+        Result(await _groupService.GetByIdAsync(id, MentorUserId));
 
     [HttpGet("course/{courseId:int}")]
     public async Task<IActionResult> GetByCourseId(int courseId) =>
-        Result(await _groupService.GetByCourseIdAsync(courseId));
+        Result(await _groupService.GetByCourseIdAsync(courseId, MentorUserId));
 
     [HttpGet("mentor/{mentorId:int}")]
     public async Task<IActionResult> GetByMentorId(int mentorId) =>
-        Result(await _groupService.GetByMentorIdAsync(mentorId));
+        Result(await _groupService.GetByMentorIdAsync(mentorId, MentorUserId));
 
     [HttpGet("schedule")]
     public async Task<IActionResult> GetSchedule() =>
-        Result(await _groupService.GetScheduleAsync());
+        Result(await _groupService.GetScheduleAsync(MentorUserId));
 
     [HttpPost]
     [Authorize(Roles = Roles.AdminOrManager)]

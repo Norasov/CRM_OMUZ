@@ -32,7 +32,11 @@ public class StudentsController(IStudentService studentService) : BaseController
     public async Task<IActionResult> UpdateStudent(int id, UpdateStudentDto dto) =>
         Result(await _service.UpdateStudentAsync(id, dto));
 
+    [HttpPatch("{id:int}/activate")]
+    public async Task<IActionResult> ActivateStudent(int id) =>
+        Result(await _service.ActivateStudentAsync(id));
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteStudent(int id) =>
         Result(await _service.DeleteStudentAsync(id));
-}
+}

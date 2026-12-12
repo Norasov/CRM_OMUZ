@@ -56,6 +56,17 @@ export default function StudentProfilePage() {
     }
   };
 
+  const activate = async () => {
+    if (!(await confirm(`${t("students.activateConfirm")} — ${s.fullName}`, { danger: false }))) return;
+    try {
+      const res = await studentsApi.activate(s.id);
+      toast.success(res.message);
+      reloadAll();
+    } catch (err) {
+      toast.error(errorText(err, t));
+    }
+  };
+
   const leaveGroup = async (m) => {
     if (!(await confirm(`${t("groups.removeConfirm")} — ${m.groupName}`))) return;
     try {
@@ -127,6 +138,11 @@ export default function StudentProfilePage() {
             <button className="btn btn-ghost" onClick={() => setEditOpen(true)}>
               <Icon name="edit" /> {t("common.edit")}
             </button>
+            {!s.isActive && (
+              <button className="btn btn-success" onClick={activate}>
+                <Icon name="check" /> {t("students.activate")}
+              </button>
+            )}
             {s.isActive && (
               <>
                 <button className="btn btn-ghost" onClick={() => setAddOpen(true)}>

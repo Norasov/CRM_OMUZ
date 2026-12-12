@@ -15,9 +15,12 @@ public class GroupService(
     private readonly ICourseRepository _courseRepository = courseRepository;
     private readonly IMentorRepository _mentorRepository = mentorRepository;
 
-    public async Task<GenericResponse<List<GetGroupDto>>> GetAllAsync(GroupStatus? status = null)
+    public async Task<GenericResponse<List<GetGroupDto>>> GetAllAsync(GroupStatus? status = null, int? mentorUserId = null)
     {
-        var groups = await _groupRepository.GetAllAsync();
+        var scope = await ResolveMentorScopeAsync(mentorUserId);
+        var groups = (await _groupRepository.GetAllAsync())
+            .Where(g => scope.CanSee(g))
+            .ToList();
         if (status.HasValue)
         {
             groups = groups.Where(g => g.Status == status.Value).ToList();
@@ -31,7 +34,7 @@ public class GroupService(
         return GenericResponse<List<GetGroupDto>>.Ok(dtos);
     }
 
-    public async Task<GenericResponse<GetGroupDto>> GetByIdAsync(int id)
+    public async Task<GenericResponse<GetGroupDto>> GetByIdAsync(int id, int? mentorUserId = null)
     {
         var group = await _groupRepository.GetByIdAsync(id);
         if (group is null)
@@ -39,10 +42,16 @@ public class GroupService(
             return GenericResponse<GetGroupDto>.Fail("Гурӯҳ ёфт нашуд.", 404);
         }
 
+        var scope = await ResolveMentorScopeAsync(mentorUserId);
+        if (!scope.CanSee(group))
+        {
+            return GenericResponse<GetGroupDto>.Fail("Ин гурӯҳи шумо нест.", 403);
+        }
+
         return GenericResponse<GetGroupDto>.Ok(MapToDto(group));
     }
 
-    public async Task<GenericResponse<List<GetGroupDto>>> GetByCourseIdAsync(int courseId)
+    public async Task<GenericResponse<List<GetGroupDto>>> GetByCourseIdAsync(int courseId, int? mentorUserId = null)
     {
         var course = await _courseRepository.GetByIdAsync(courseId);
         if (course is null)
@@ -50,17 +59,24 @@ public class GroupService(
             return GenericResponse<List<GetGroupDto>>.Fail("Курс ёфт нашуд.", 404);
         }
 
+        var scope = await ResolveMentorScopeAsync(mentorUserId);
         var groups = await _groupRepository.GetAllAsync();
         var dtos = groups
-            .Where(g => g.CourseId == courseId)
+            .Where(g => g.CourseId == courseId && scope.CanSee(g))
             .Select(MapToDto)
             .ToList();
 
         return GenericResponse<List<GetGroupDto>>.Ok(dtos);
     }
 
-    public async Task<GenericResponse<List<GetGroupDto>>> GetByMentorIdAsync(int mentorId)
+    public async Task<GenericResponse<List<GetGroupDto>>> GetByMentorIdAsync(int mentorId, int? mentorUserId = null)
     {
+        var scope = await ResolveMentorScopeAsync(mentorUserId);
+        if (scope.Restricted && scope.MentorId != mentorId)
+        {
+            return GenericResponse<List<GetGroupDto>>.Fail("Шумо танҳо гурӯҳҳои худро дида метавонед.", 403);
+        }
+
         var mentor = await _mentorRepository.GetByIdAsync(mentorId);
         if (mentor is null)
         {
@@ -76,11 +92,12 @@ public class GroupService(
         return GenericResponse<List<GetGroupDto>>.Ok(dtos);
     }
 
-    public async Task<GenericResponse<List<GetGroupDto>>> GetScheduleAsync()
+    public async Task<GenericResponse<List<GetGroupDto>>> GetScheduleAsync(int? mentorUserId = null)
     {
+        var scope = await ResolveMentorScopeAsync(mentorUserId);
         var groups = await _groupRepository.GetAllAsync();
         var schedule = groups
-            .Where(g => g.Status != GroupStatus.Finished)
+            .Where(g => g.Status != GroupStatus.Finished && scope.CanSee(g))
             .OrderBy(g => g.StartTime)
             .ThenBy(g => g.Name)
             .Select(MapToDto)
@@ -326,6 +343,24 @@ public class GroupService(
         return null;
     }
 
+    private async Task<MentorScope> ResolveMentorScopeAsync(int? mentorUserId)
+    {
+        if (mentorUserId is null)
+        {
+            return MentorScope.All;
+        }
+
+        var mentor = await _mentorRepository.GetByUserIdAsync(mentorUserId.Value);
+        return new MentorScope(true, mentor?.Id);
+    }
+
+    private sealed record MentorScope(bool Restricted, int? MentorId)
+    {
+        public static readonly MentorScope All = new(false, null);
+
+        public bool CanSee(Group group) => !Restricted || group.MentorId == MentorId;
+    }
+
     private static bool IsValidStatusTransition(GroupStatus current, GroupStatus next) =>
         (current, next) switch
         {
@@ -350,4 +385,4 @@ public class GroupService(
         MaxStudents = group.MaxStudents,
         Status = group.Status
     };
-}
+}

@@ -26,6 +26,7 @@ builder.Services.AddStudentModule();
 builder.Services.AddCourseModule();
 builder.Services.AddGroupModule();
 builder.Services.AddMentorModule();
+builder.Services.AddDashboardModule();
 
 var app = builder.Build();
 

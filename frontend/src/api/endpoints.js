@@ -38,6 +38,7 @@ export const studentsApi = {
   create: (dto) => api.post("/students", dto),
   update: (id, dto) => api.put(`/students/${id}`, dto),
   remove: (id) => api.delete(`/students/${id}`),
+  activate: (id) => api.patch(`/students/${id}/activate`),
 };
 
 export const coursesApi = {

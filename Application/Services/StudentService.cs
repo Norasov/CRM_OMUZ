@@ -69,6 +69,21 @@ public class StudentService(IStudentRepository studentRepository) : IStudentServ
         : GenericResponse<bool>.Fail("Донишҷӯ ғайрифаъол нашуд", 500);
     }
 
+    public async Task<GenericResponse<GetStudentDto>> ActivateStudentAsync(int id)
+    {
+        var student = await _repository.GetStudentAsync(id);
+        if (student is null)
+            return GenericResponse<GetStudentDto>.Fail("Донишҷӯ ёфт нашуд", 404);
+        if (student.IsActive)
+            return GenericResponse<GetStudentDto>.Fail("Донишҷӯ аллакай фаъол аст", 400);
+
+        student.IsActive = true;
+        var res = await _repository.UpdateStudentAsync(student);
+        return res
+            ? GenericResponse<GetStudentDto>.Ok(ToDto(student), "Донишҷӯ фаъол шуд")
+            : GenericResponse<GetStudentDto>.Fail("Донишҷӯ фаъол нашуд", 500);
+    }
+
     public async Task<GenericResponse<GetStudentDto>> GetStudentAsync(int id)
     {
         var student = await _repository.GetStudentAsync(id);
@@ -138,4 +153,4 @@ public class StudentService(IStudentRepository studentRepository) : IStudentServ
         IsActive = student.IsActive,
         CreatedAt = student.CreatedAt
     };
-}
+}

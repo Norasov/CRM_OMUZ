@@ -121,6 +121,8 @@ const tg = {
     attendance: "Давомот",
     percent: "Фоизи давомот",
     addToGroup: "Ба гурӯҳ илова кардан",
+    activate: "Фаъол кардан",
+    activateConfirm: "Донишҷӯ дубора фаъол карда шавад?",
     joinedAt: "Аз",
   },
   courses: {

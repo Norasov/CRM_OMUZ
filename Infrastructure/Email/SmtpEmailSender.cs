@@ -16,7 +16,8 @@ public class SmtpEmailSender(IOptions<EmailSettings> settings) : IEmailSender
             throw new InvalidOperationException("Почта танзим нашудааст: Email:UserName ва Email:Password-ро дар user-secrets гузоред (ТЗ, қисми 5)");
 
         var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(_settings.FromName, _settings.FromEmail));
+        var from = string.IsNullOrWhiteSpace(_settings.FromEmail) ? _settings.UserName : _settings.FromEmail;
+        message.From.Add(new MailboxAddress(_settings.FromName, from));
         message.To.Add(MailboxAddress.Parse(to));
         message.Subject = subject;
         message.Body = new TextPart("plain") { Text = body };

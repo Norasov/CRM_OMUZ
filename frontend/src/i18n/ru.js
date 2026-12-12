@@ -121,6 +121,8 @@ const ru = {
     attendance: "Посещаемость",
     percent: "Процент посещаемости",
     addToGroup: "Добавить в группу",
+    activate: "Активировать",
+    activateConfirm: "Снова сделать студента активным?",
     joinedAt: "С",
   },
   courses: {
