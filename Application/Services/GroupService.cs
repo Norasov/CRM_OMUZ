@@ -91,7 +91,7 @@ public class GroupService(
 
     public async Task<GenericResponse<GetGroupDto>> CreateAsync(CreateGroupDto dto)
     {
-        var initialStatus = GroupStatus.Waiting;
+        var initialStatus = dto.Status;
 
         var validationError = await ValidateGroupAsync(
             dto.CourseId,
@@ -350,4 +350,4 @@ public class GroupService(
         MaxStudents = group.MaxStudents,
         Status = group.Status
     };
-}
+}

@@ -14,4 +14,5 @@ public class CreateGroupDto
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
     public int MaxStudents { get; set; }
-}
+    public GroupStatus Status { get; set; } = GroupStatus.Waiting;
+}
