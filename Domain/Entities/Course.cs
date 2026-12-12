@@ -11,5 +11,5 @@ public class Course : BaseEntity
     public int DurationMonths { get; set; }
     public bool IsActive { get; set; } = true;
 
-    public List<Groups> Groups { get; set; } = new();
+    public List<Group> Groups { get; set; } = new();
 }

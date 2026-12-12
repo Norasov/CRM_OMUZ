@@ -13,7 +13,7 @@ public class StudentGroupConfiguration : IEntityTypeConfiguration<StudentGroup>
         builder.HasOne(x => x.Student).WithMany(s => s.StudentGroups)
             .HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.Group).WithMany(g => g.StudentGroupss)
+        builder.HasOne(x => x.Group).WithMany(g => g.StudentGroups)
             .HasForeignKey(x => x.GroupId).OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Data.Configurations;
 
-public class GroupConfiguration : IEntityTypeConfiguration<Groups>
+public class GroupConfiguration : IEntityTypeConfiguration<Group>
 {
-    public void Configure(EntityTypeBuilder<Groups> builder)
+    public void Configure(EntityTypeBuilder<Group> builder)
     {
         builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
         builder.Property(x => x.Room).IsRequired().HasMaxLength(50);

@@ -12,5 +12,5 @@ public class Mentor : BaseEntity
     public int? UserId { get; set; }
     public AppUser? User { get; set; }
 
-    public List<Groups> Groups { get; set; } = new();
+    public List<Group> Groups { get; set; } = new();
 }

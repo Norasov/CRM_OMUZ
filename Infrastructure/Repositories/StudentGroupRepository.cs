@@ -1,11 +1,8 @@
-using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
-using System.Text.RegularExpressions;
 using Application.Interfaces;
 using Domain.Entities;
-using Domain.Enums;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Crypto.Paddings;
 
 namespace Infrastructure.Repositories;
 
@@ -28,13 +25,14 @@ public class StudentGroupRepository(
 
     public async Task<List<StudentGroup>> GetByGroupIdAsync(int groupId)
     {
-        return await dbContext.StudentGroups.AsNoTracking().Where(s => s.GroupId == groupId)
+        return await dbContext.StudentGroups.AsNoTracking().Where(s => s.GroupId == groupId && s.IsActive)
         .Include(s => s.Student).Include(s => s.Group).ToListAsync();
     }
 
     public async Task<StudentGroup?> GetByIdAsync(int id)
     {
-        return await dbContext.StudentGroups.FirstOrDefaultAsync(x => x.Id == id);
+        return await dbContext.StudentGroups.Include(s => s.Student)
+        .Include(s => s.Group).FirstOrDefaultAsync(s => s.Id == id);
     }
 
     public async Task<StudentGroup?> GetByStudentAndGroupAsync(int studentId, int groupId)
@@ -44,14 +42,14 @@ public class StudentGroupRepository(
 
     public async Task<List<StudentGroup>> GetByStudentIdAsync(int studentId)
     {
-        return await dbContext.StudentGroups.AsNoTracking().Where(s => s.StudentId == studentId)
+        return await dbContext.StudentGroups.AsNoTracking().Where(s => s.StudentId == studentId && s.IsActive)
         .Include(s => s.Group).Include(s => s.Student).ToListAsync();
     }
 
-    public async Task<Groups?> GetGroupByIdAsync(int groupId)
+    public async Task<Group?> GetGroupByIdAsync(int groupId)
     {
         return await dbContext.Groups.AsNoTracking()
-        .FirstOrDefaultAsync(s => s.Id == groupId && s.Status != GroupStatus.Finished);
+        .FirstOrDefaultAsync(s => s.Id == groupId);
     }
 
     public Task SaveChangesAsync()
@@ -63,7 +61,7 @@ public class StudentGroupRepository(
     public async Task<bool> StudentExistsAsync(int studentId)
     {
         return await dbContext.Students.AsNoTracking()
-        .AnyAsync(s => s.Id == studentId);
+        .AnyAsync(s => s.Id == studentId && s.IsActive);
     }
 
     public async Task<bool> UpdateAsync(StudentGroup studentGroup)
@@ -71,5 +69,4 @@ public class StudentGroupRepository(
         dbContext.StudentGroups.Update(studentGroup);
         return await dbContext.SaveChangesAsync() > 0;
     }
-
 }

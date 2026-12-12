@@ -1,5 +1,7 @@
 using Application.DTOs.StudentGroup;
 using Application.Interfaces;
+using Domain.Constants;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Diagnostics;
 
@@ -7,40 +9,28 @@ namespace WebAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class StudentGroupController(
-    IStudentGroupService studentGroupService) : ControllerBase
+[Authorize]
+public class StudentGroupsController(IStudentGroupService studentGroupService) : BaseController
 {
-    private readonly IStudentGroupService service = studentGroupService;
+    private readonly IStudentGroupService _service = studentGroupService;
 
     [HttpGet("group/{groupId:int}")]
-    public async Task<IActionResult> GetByGroupId(int groupId)
-    {
-        var result = await service.GetByGroupIdAsync(groupId);
-        return result.Success 
-        ? Ok(result) : BadRequest(result);
-    }
+    [Authorize(Roles = Roles.Staff)]
+    public async Task<IActionResult> GetByGroupId(int groupId) =>
+        Result(await _service.GetByGroupIdAsync(groupId));
 
-    [HttpGet("student/{student:int}")]
-    public async Task<IActionResult> GetByStudentId(int studentId)
-    {
-        var result = await service.GetByStudentIdAsync(studentId);
-        return result.Success
-        ? Ok(result) : BadRequest(result);
-    }
+    [HttpGet("student/{studentId:int}")]
+    [Authorize(Roles = Roles.Staff)]
+    public async Task<IActionResult> GetByStudentId(int studentId) =>
+        Result(await _service.GetByStudentIdAsync(studentId));
 
     [HttpPost]
-    public async Task<IActionResult> AddStudentGroup([FromBody] AddStudentGroupDto dto)
-    {
-        var result = await service.AddAsync(dto);
-        return result.Success
-        ? Ok(result) : BadRequest(result);
-    }
+    [Authorize(Roles = Roles.AdminOrManager)]
+    public async Task<IActionResult> Add(AddStudentGroupDto dto) =>
+        Result(await _service.AddAsync(dto));
 
-    [HttpDelete]
-    public async Task<IActionResult> DeleteStudentGroup(int id)
-    {
-        var result = await service.DeleteAsync(id);
-        return result.Success
-        ? Ok(result) : BadRequest(result);
-    }
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = Roles.AdminOrManager)]
+    public async Task<IActionResult> Delete(int id) =>
+        Result(await _service.DeleteAsync(id));
 }

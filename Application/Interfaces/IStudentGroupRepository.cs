@@ -10,7 +10,7 @@ public interface IStudentGroupRepository
     Task<StudentGroup?> GetByStudentAndGroupAsync(int studentId, int groupId);
     Task<int> GetActiveCountByGroupIdAsync(int groupId);
     Task<bool> StudentExistsAsync(int studentId);
-    Task<Groups?> GetGroupByIdAsync(int groupId);
+    Task<Group?> GetGroupByIdAsync(int groupId);
     Task<bool> AddAsync(StudentGroup studentGroup);
     Task<bool> UpdateAsync(StudentGroup studentGroup);
     Task SaveChangesAsync();

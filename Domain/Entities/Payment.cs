@@ -9,7 +9,7 @@ public class Payment : BaseEntity
     public Student Student { get; set; } = null!;
 
     public int GroupId { get; set; }
-    public Groups Group { get; set; } = null!;
+    public Group Group { get; set; } = null!;
 
     public decimal Amount { get; set; }
 
