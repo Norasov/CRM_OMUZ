@@ -65,26 +65,26 @@ public class LeadService(ILeadRepository leadRepository) : ILeadService
     }
 
     public async Task<GenericResponse<GetLeadDto>> UpdateLeadStatusAsync(int id, UpdateLeadStatusDto dto)
-    {
-        var lead = await _repository.GetLeadAsync(id);
-        if (lead is null)
-            return GenericResponse<GetLeadDto>.Fail("Лид ёфт нашуд", 404);
+{
+    var lead = await _repository.GetLeadAsync(id);
+    if (lead is null)
+        return GenericResponse<GetLeadDto>.Fail("Лид ёфт нашуд", 404);
 
-        lead.Status = dto.Status;
+    if (lead.StudentId.HasValue)
+        return GenericResponse<GetLeadDto>.Fail("Лид аллакай донишҷӯ шудааст, статусро иваз кардан мумкин нест", 409);
 
-        var res = await _repository.UpdateLeadAsync(lead);
-        if (!res)
-            return GenericResponse<GetLeadDto>.Fail("Статус тағйир дода нашуд", 500);
+    if (dto.Status == LeadStatus.Enrolled)
+        return GenericResponse<GetLeadDto>.Fail("Барои Enrolled «табдил ба донишҷӯ»-ро истифода баред", 400);
 
-        if (lead.StudentId.HasValue)
-            return GenericResponse<GetLeadDto>.Fail("Лид аллакай донишҷӯ шудааст, статусро иваз кардан мумкин нест", 409);
+    lead.Status = dto.Status;
 
-        if (dto.Status == LeadStatus.Enrolled)
-            return GenericResponse<GetLeadDto>.Fail("Барои Enrolled «табдил ба донишҷӯ»-ро истифода баред", 400);
+    var res = await _repository.UpdateLeadAsync(lead);
+    if (!res)
+        return GenericResponse<GetLeadDto>.Fail("Статус тағйир дода нашуд", 500);
 
+    return GenericResponse<GetLeadDto>.Ok(ToDto(lead), "Статуси лид тағйир дода шуд");
+}
 
-        return GenericResponse<GetLeadDto>.Ok(ToDto(lead), "Статуси лид тағйир дода шуд");
-    }
 
     public async Task<GenericResponse<bool>> DeleteLeadAsync(int id)
     {

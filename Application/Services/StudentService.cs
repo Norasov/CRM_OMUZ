@@ -9,16 +9,17 @@ public class StudentService(IStudentRepository studentRepository) : IStudentServ
 {
     private readonly IStudentRepository _repository = studentRepository;
 
-    public async Task<GenericResponse<GetStudentDto>> AddStudentAsync(CreateStudentDto dto)
+        public async Task<GenericResponse<GetStudentDto>> AddStudentAsync(CreateStudentDto dto)
     {
         var phone = dto.Phone.Trim();
 
         if (await _repository.PhoneExistsAsync(phone))
             return GenericResponse<GetStudentDto>.Fail("Донишҷӯ бо ҳамин телефон аллакай ҳаст", 409);
+
         var student = new Student()
         {
             FullName = dto.FullName.Trim(),
-            Phone = dto.Phone.Trim(),
+            Phone = phone,
             BirthDate = dto.BirthDate,
             Address = dto.Address
         };
@@ -31,19 +32,17 @@ public class StudentService(IStudentRepository studentRepository) : IStudentServ
 
     public async Task<GenericResponse<GetStudentDto>> UpdateStudentAsync(int id, UpdateStudentDto dto)
     {
+        var student = await _repository.GetStudentAsync(id);
+        if (student is null)
+            return GenericResponse<GetStudentDto>.Fail("Донишҷӯ ёфт нашуд", 404);
+
         var phone = dto.Phone.Trim();
 
         if (await _repository.PhoneExistsAsync(phone, id))
             return GenericResponse<GetStudentDto>.Fail("Донишҷӯ бо ҳамин телефон аллакай ҳаст", 409);
 
-        var student = await _repository.GetStudentAsync(id);
-        if (student is null)
-            return GenericResponse<GetStudentDto>.Fail("Донишҷӯ ёфт нашуд", 404);
-
         student.FullName = dto.FullName.Trim();
         student.Phone = phone;
-        student.FullName = dto.FullName.Trim();
-        student.Phone = dto.Phone.Trim();
         student.BirthDate = dto.BirthDate;
         student.Address = dto.Address;
 
