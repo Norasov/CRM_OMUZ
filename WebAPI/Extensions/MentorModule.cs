@@ -10,6 +10,8 @@ public static class MentorModule
     {
         services.AddScoped<IMentorRepository, MentorRepository>();
         services.AddScoped<IMentorService, MentorService>();
+        services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+        services.AddScoped<IAttendanceService, AttendanceService>();
         return services;
     }
 }
