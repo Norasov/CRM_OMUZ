@@ -10,10 +10,12 @@ public class CreateGroupAttendanceValidator : AbstractValidator<CreateGroupAtten
         RuleFor(x => x.GroupId)
             .GreaterThan(0).WithMessage("Гурӯҳро интихоб кунед");
 
+        RuleFor(x => x.LessonDate)
+            .NotEmpty().WithMessage("Санаи дарсро ворид кунед");
+
         RuleFor(x => x.Students)
             .NotEmpty().WithMessage("Рӯйхати донишҷӯён холӣ аст");
 
-        // Агар як StudentId ду бор омада бошад, хато медиҳад
         RuleFor(x => x.Students)
             .Must(list => list.Select(s => s.StudentId).Distinct().Count() == list.Count)
             .WithMessage("Донишҷӯ дар рӯйхат ду бор такрор шудааст");

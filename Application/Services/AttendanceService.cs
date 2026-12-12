@@ -15,30 +15,27 @@ public class AttendanceService(IAttendanceRepository repository, IMentorReposito
 
     public async Task<GenericResponse<List<GetAttendanceDto>>> CreateAsync(CreateGroupAttendanceDto dto, int userId, bool isMentor)
     {
-        // a) гурӯҳ ҳаст?
         var group = await _repository.GetGroupAsync(dto.GroupId);
         if (group is null)
             return GenericResponse<List<GetAttendanceDto>>.Fail("Гурӯҳ ёфт нашуд", 404);
 
-        // b) гурӯҳ фаъол аст?
         if (group.Status != GroupStatus.Active)
             return GenericResponse<List<GetAttendanceDto>>.Fail("Гурӯҳ фаъол нест", 400);
 
-        // c) санаи оянда не
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         if (dto.LessonDate > today)
             return GenericResponse<List<GetAttendanceDto>>.Fail("Давомоти рӯзи ояндаро гирифтан мумкин нест", 400);
 
-        // d) рӯзи ҳафта ба рӯзҳои дарси гурӯҳ рост меояд?
+        if (dto.LessonDate < group.StartDate)
+            return GenericResponse<List<GetAttendanceDto>>.Fail("Гурӯҳ ҳанӯз дар ин сана оғоз нашуда буд", 400);
+
         var weekDay = ToWeekDay(dto.LessonDate);
         if (!group.LessonDays.HasFlag(weekDay))
             return GenericResponse<List<GetAttendanceDto>>.Fail("Дар ин рӯз гурӯҳ дарс надорад", 400);
 
-        // e) устод фақат гурӯҳи худро
         if (await IsNotMyGroupAsync(group.MentorId, userId, isMentor))
             return GenericResponse<List<GetAttendanceDto>>.Fail(NotMyGroup, 403);
 
-        // f) ҳар донишҷӯ бояд дар гурӯҳ фаъол бошад
         var activeIds = await _repository.GetActiveStudentIdsAsync(dto.GroupId);
         foreach (var item in dto.Students)
         {
@@ -46,7 +43,6 @@ public class AttendanceService(IAttendanceRepository repository, IMentorReposito
                 return GenericResponse<List<GetAttendanceDto>>.Fail($"Донишҷӯ (Id: {item.StudentId}) дар ин гурӯҳ нест", 400);
         }
 
-        // g) upsert: ҳаст -> Status иваз, нест -> нав
         var existing = await _repository.FindEntitiesAsync(dto.GroupId, dto.LessonDate);
         var newItems = new List<Attendance>();
 
@@ -72,7 +68,6 @@ public class AttendanceService(IAttendanceRepository repository, IMentorReposito
         _repository.AddRange(newItems);
         await _repository.SaveChangesAsync();
 
-        // Аз нав мехонем, то номи донишҷӯ ва гурӯҳ дар ҷавоб бошад
         var studentIds = dto.Students.Select(s => s.StudentId).ToList();
         var saved = await _repository.GetByGroupAndDateWithNamesAsync(dto.GroupId, dto.LessonDate, studentIds);
         return GenericResponse<List<GetAttendanceDto>>.Ok(saved.Select(ToDto).ToList(), "Давомот сабт шуд");
@@ -114,7 +109,6 @@ public class AttendanceService(IAttendanceRepository repository, IMentorReposito
         var absent = items.Count(a => a.Status == AttendanceStatus.Absent);
         var late = items.Count(a => a.Status == AttendanceStatus.Late);
 
-        // Late ҳам ҳамчун омада ҳисоб мешавад; 0 дарс бошад, фоиз 0
         var percent = total == 0 ? 0 : Math.Round((present + late) * 100.0 / total, 1);
 
         var dto = new AttendancePercentDto
@@ -145,7 +139,6 @@ public class AttendanceService(IAttendanceRepository repository, IMentorReposito
         return GenericResponse<GetAttendanceDto>.Ok(ToDto(attendance), "Давомот тағйир ёфт");
     }
 
-    // true = корбар устод аст, вале гурӯҳ аз они ӯ нест
     private async Task<bool> IsNotMyGroupAsync(int groupMentorId, int userId, bool isMentor)
     {
         if (!isMentor)
@@ -155,8 +148,6 @@ public class AttendanceService(IAttendanceRepository repository, IMentorReposito
         return mentor is null || groupMentorId != mentor.Id;
     }
 
-    // DayOfWeek-и C#: Sunday = 0, Monday = 1 ... ; WeekDays-и мо: Mon = 1, Tue = 2, Wed = 4 ... Sun = 64
-    // Барои ҳамин рӯзро ба рӯзи WeekDays худамон табдил медиҳем
     private static WeekDays ToWeekDay(DateOnly date) => date.DayOfWeek switch
     {
         DayOfWeek.Monday => WeekDays.Mon,
