@@ -48,7 +48,6 @@ public class AttendanceRepository(AppDbContext context) : IAttendanceRepository
             .OrderByDescending(a => a.LessonDate)
             .ToListAsync();
 
-    // Бе AsNoTracking, чунки Status-ро иваз мекунем
     public Task<Attendance?> FindEntityByIdAsync(int id) =>
         _context.Attendances
             .Include(a => a.Student)
